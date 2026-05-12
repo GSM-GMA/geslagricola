@@ -245,6 +245,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.validate_bom()
 		self.set_process_loss_qty()
 		self.validate_company_in_accounting_dimension()
+		self.set_serial_no_batch_for_finished_good()
 		self.validate_finished_good_serial_batch_for_work_order()
 
 		if self.purpose in ("Manufacture", "Repack"):
@@ -3736,7 +3737,8 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	def set_serial_no_batch_for_finished_good(self):
 		if not (
-			(self.pro_doc.has_serial_no or self.pro_doc.has_batch_no)
+			self.pro_doc
+			and (self.pro_doc.has_serial_no or self.pro_doc.has_batch_no)
 			and frappe.db.get_single_value("Manufacturing Settings", "make_serial_no_batch_from_work_order")
 		):
 			return
